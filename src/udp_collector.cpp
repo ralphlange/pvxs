@@ -267,10 +267,11 @@ bool UDPCollector::handle_one(const IfaceMap::Current& ifinfo)
     if(ifit!=ifinfo.byIndex.end()) {
         srcIface = &ifit->second;
 
-    } else if(origDest.isLO()) {
+    } else if(origDest.isLO() && origSrc.isLO()) {
         // Some hosts route loopback traffic through an interface which has no address of its own.
         // eg. WSL2 with networkingMode=mirrored delivers 127.0.0.1 via "loopback0",
         // while the address is assigned to "lo".  Attribute to the interface owning the address.
+        // Require a loopback source as well, so that non-local traffic is not treated as local.
         auto ait(ifinfo.byAddr.find(origDest));
         if(ait!=ifinfo.byAddr.end() && !ait->second.second) {
             srcIface = ait->second.first;
